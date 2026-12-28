@@ -6,7 +6,7 @@ A single exe under 500 KB, written in Rust, that finds your motherboard and NVID
 
 ![MyLight window](docs/screenshot.png)
 
-[한국어 설명](#한국어)
+[Website and download](https://eklab.kr/mylight/en/) | [한국어 설명](#한국어)
 
 ## Why
 
@@ -27,7 +27,7 @@ Static, breathing, color cycle, rainbow (on boards that have it) and off. Preset
 | **MSI boards** with Mystic Light (185-byte version) | | 95 boards, listed by USB id in [msi.rs](src/msi.rs) |
 | **NVIDIA cards** | ZOTAC RTX 5070 SOLID | About 500 from ASUS, MSI, Gigabyte, ZOTAC, Palit, Gainward, Colorful and PNY, listed in [gpu_table.rs](src/gpu_table.rs) |
 
-*Experimental* means the details come from OpenRGB, but nobody has tried them with MyLight yet. **Have one of these?** Click **Diagnostics**, paste the text into an issue, and say whether it works. The text contains part names and lighting settings, no serial numbers or user names.
+*Experimental* means the details come from OpenRGB, but nobody has tried them with MyLight yet. **Have one of these?** Choose **Settings > Diagnostics**, paste the text into an issue, and say whether it works. The text contains part names and lighting settings, no serial numbers or user names.
 
 A board or card works on its own; you do not need both. On ASUS and ASRock boards all fan headers share one color, and graphics cards show a color cycle instead of a rainbow.
 
@@ -41,7 +41,7 @@ A board or card works on its own; you do not need both. On ASUS and ASRock board
 
 On first launch nothing changes until you pick a color. The exe is not signed, so Windows may show a warning.
 
-**Only part of a fan lights up?** Raise *LEDs/header* (Gigabyte boards).
+**Only part of a fan lights up?** Raise the LEDs per fan header under *Settings* (Gigabyte boards).
 **Which header is which fan?** Untick *Same for everything* and give each header its own color.
 
 ## Build
@@ -66,13 +66,13 @@ Licensed under [GPL-2.0-only](LICENSE). This software sends commands directly to
 
 ## 한국어
 
-**팬과 그래픽카드를 한 가지 색으로, 작은 앱 하나로.**
+**팬과 그래픽카드를 한 가지 색으로, 작은 앱 하나로.** 받는 곳은 [eklab.kr/mylight](https://eklab.kr/mylight/)입니다.
 
 메인보드와 엔비디아 그래픽카드를 자동으로 인식해 조명을 함께 맞추는 앱입니다. Rust로 만든 500KB 미만의 exe 하나이고, 트레이에서 메모리를 약 3MB(전용 메모리 기준) 씁니다. 설치도, 커널 드라이버도 필요 없습니다. 모르는 부품에는 명령을 보내지 않습니다.
 
 1. Windows **설정 > 개인 설정 > 동적 조명**을 끄세요. 켜져 있으면 메인보드 색을 Windows가 덮어씁니다.
 2. GCC 조명, Armoury Crate, MSI Center, FireStorm, OpenRGB 같은 다른 조명 앱을 끄세요.
-3. `MyLight.exe`를 전용 폴더에 두고 실행하세요. 오른쪽 아래 메뉴에서 한국어로 바꿀 수 있습니다.
+3. `MyLight.exe`를 전용 폴더에 두고 실행하세요. 한국어 윈도우에서는 처음부터 한국어로 켜지고, 언어는 **설정**에서 바꿉니다.
 
 지원 부품입니다. 보드나 그래픽카드 중 하나만 있어도 됩니다.
 
@@ -80,4 +80,4 @@ Licensed under [GPL-2.0-only](LICENSE). This software sends commands directly to
 - **그래픽카드**: 에이수스, MSI, 기가바이트, 조텍, 팔릿, 게인워드, 컬러풀, PNY의 엔비디아 카드 약 500종
 - **미지원**: AMD·인텔 그래픽카드, 램, USB 조명 칩이 없는 구형 보드, X870 같은 최신 MSI 보드
 
-실제로 확인한 부품은 B850M AORUS ELITE WIFI6E ICE와 ZOTAC RTX 5070 SOLID입니다. 나머지는 실험적 지원이니, **진단 정보** 버튼으로 복사한 내용과 함께 결과를 이슈에 남겨주세요.
+실제로 확인한 부품은 B850M AORUS ELITE WIFI6E ICE와 ZOTAC RTX 5070 SOLID입니다. 나머지는 실험적 지원이니, **설정 > 진단 정보**로 복사한 내용과 함께 결과를 이슈에 남겨주세요.

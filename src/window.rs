@@ -69,7 +69,7 @@ const V_BRIGHTNESS: i32 = 303;
 const V_SPEED: i32 = 304;
 const STATUS: i32 = 305;
 
-const WIDTH: i32 = 460;
+const WIDTH: i32 = 480;
 /// Height of the coloured area at the top, and of the strip in it that hints at movement
 const TOP: i32 = 128;
 const STRIP: i32 = 26;
@@ -206,30 +206,30 @@ fn layout() -> (Vec<(i32, i32, i32, i32, i32, bool)>, i32) {
         let (left, right) = (WIDTH * i / shown, WIDTH * (i + 1) / shown);
         v.push((ZONE + i, left, 0, right - left, TOP, i < shown));
     }
-    v.extend((0..SWATCHES.len() as i32).map(|i| (SWATCH + i, 20 + i * 42, 150, 42, 52, true)));
+    v.extend((0..SWATCHES.len() as i32).map(|i| (SWATCH + i, 20 + i * 44, 150, 44, 52, true)));
     let effects = Effect::ALL.into_iter().filter(|e| offered(*e)).count() as i32;
     let mut place = 0;
     for (i, e) in Effect::ALL.into_iter().enumerate() {
         let on = offered(e);
-        v.push((EFFECT + i as i32, 20 + 420 * place / effects, 212, 420 / effects, 36, on));
+        v.push((EFFECT + i as i32, 20 + 440 * place / effects, 212, 440 / effects, 36, on));
         place += on as i32;
     }
     v.extend([
         (LINKED, 20, 264, 270, 30, rows() > 1),
-        (OTHER_COLOR, 330, 264, 110, 30, true),
+        (OTHER_COLOR, 350, 264, 110, 30, true),
         (L_BRIGHTNESS, 20, 314, 80, 28, true),
-        (BRIGHTNESS, 100, 314, 280, 28, true),
-        (V_BRIGHTNESS, 382, 314, 58, 28, true),
+        (BRIGHTNESS, 100, 318, 300, 28, true),
+        (V_BRIGHTNESS, 402, 314, 58, 28, true),
         (L_SPEED, 20, 350, 80, 28, true),
-        (SPEED, 100, 350, 280, 28, true),
-        (V_SPEED, 382, 350, 58, 28, true),
+        (SPEED, 100, 354, 300, 28, true),
+        (V_SPEED, 402, 350, 58, 28, true),
         (L_PRESET, 20, 400, 80, 32, true),
-        (PRESET, 100, 400, 180, 32, true),
-        (SAVE, 288, 400, 72, 32, true),
-        (DELETE, 368, 400, 72, 32, true),
+        (PRESET, 107, 400, 193, 32, true),
+        (SAVE, 308, 400, 72, 32, true),
+        (DELETE, 388, 400, 72, 32, true),
         (AUTOSTART, 20, 446, 270, 32, true),
-        (OPTIONS, 330, 446, 110, 32, true),
-        (STATUS, 20, 494, 420, 48, true),
+        (OPTIONS, 350, 446, 110, 32, true),
+        (STATUS, 20, 494, 440, 48, true),
     ]);
     (v, 550)
 }
@@ -674,8 +674,8 @@ unsafe fn draw_zone(dc: HDC, r: RECT, row: usize, name: &str, disabled: bool, fo
         }
     }
     let old = SelectObject(dc, ui(|u| if linked { u.big.get() } else { u.font.get() }).unwrap_or(null_mut()) as _);
-    let left = px(if linked { 20 } else { 12 });
-    let mut area = RECT { left, top: px(if linked { 18 } else { 14 }), right: r.right - px(6), bottom: r.bottom };
+    let left = px(if linked { 20 } else { 10 });
+    let mut area = RECT { left, top: px(if linked { 18 } else { 14 }), right: r.right - px(2), bottom: r.bottom };
     SetBkMode(dc, TRANSPARENT as _);
     SetTextColor(dc, cref(fg));
     let w: Vec<u16> = name.encode_utf16().collect();
