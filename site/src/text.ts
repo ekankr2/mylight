@@ -1,11 +1,11 @@
 import { VERSION, count } from "./parts";
 
 export const HOST = "https://eklab.kr";
-export const BASE = "/mylight";
+export const BASE = "/software/mylight";
 export const SITE = HOST + BASE;
-export const REPO = "https://github.com/ekaylab/mylight";
+export const REPO = "https://github.com/ekankr2/mylight";
 export const DOWNLOAD = `${REPO}/releases/latest/download/MyLight.exe`;
-export const SIZE = "455KB";
+export const SIZE = "451KB";
 
 const cards = count("card");
 
@@ -48,16 +48,16 @@ export const ko = {
     ["파란 경고창에서는 ‘추가 정보’, ‘실행’ 순서로 누르세요", "개인이 만든 프로그램이라 유료 인증서가 없어서 한 번 묻는 창입니다"],
     ["색을 고르세요", "고르시기 전까지는 지금 조명을 건드리지 않습니다"],
   ],
-  shotAlt: "색상 10가지, 밝기와 속도, 언어를 고르는 MyLight 실행 화면",
+  shotAlt: "색과 효과, 밝기와 속도를 고르는 MyLight 실행 화면",
   faqTitle: "자주 묻는 질문",
   faq: [
-    ["컴퓨터 본체 LED를 아예 끌 수 있나요?", "네, 효과에서 ‘끄기’만 고르시면 됩니다\n메인보드에 연결된 팬과 그래픽카드를 한꺼번에 끕니다\n‘Windows 시작 시 자동 실행’까지 켜 두시면 PC를 다시 켜도 또 끌 필요가 없습니다\nPC 전원을 끈 뒤에도 남는 불빛은 메인보드 BIOS 설정에서 끄셔야 합니다"],
+    ["컴퓨터 본체 LED를 아예 끌 수 있나요?", "네, 효과에서 ‘끄기’만 고르시면 됩니다\n메인보드에 연결된 팬과 그래픽카드를 한꺼번에 끕니다\n‘윈도우 켤 때 같이 실행’까지 켜 두시면 PC를 다시 켜도 또 끌 필요가 없습니다\nPC 전원을 끈 뒤에도 남는 불빛은 메인보드 BIOS 설정에서 끄셔야 합니다"],
     ["메인보드와 그래픽카드 제조사가 달라도 되나요?", "네, 기가바이트 보드에 조텍 그래픽카드처럼 제조사가 섞여 있어도 한 화면에서 같은 색으로 맞추시면 됩니다\n둘 중 하나만 지원 목록에 있어도 그 부품만 따로 바꾸시면 됩니다"],
     ["정말 무료인가요?", "네, 광고, 회원 가입, 유료 기능이 없습니다\n소스 코드도 GPL-2.0 라이선스로 GitHub에 전부 공개했습니다"],
     ["써도 안전한가요?", "확인된 조명 칩에만 명령을 보내고, 설정을 영구 저장하는 명령은 쓰지 않았습니다\n조텍 그래픽카드는 색을 바꿀 때마다 저장하는 방식이라, 색이 정말 달라질 때만 보내도록 만들었습니다\nMSI 메인보드는 예전에 다른 조명 프로그램 때문에 칩이 고장 난 사례가 있습니다\n가장 조심해서 만들었지만 아직 실물로 확인하지 못했습니다\n하드웨어를 직접 다루는 프로그램이라 보증은 없고, 책임도 쓰시는 분께 있습니다"],
     ["OpenRGB와 무엇이 다른가요?", "OpenRGB는 훨씬 많은 부품을 다루는 프로그램이고, MyLight는 팬과 그래픽카드 색만 간단히 맞추려고 만든 작은 프로그램입니다\n조명 통신 방식은 OpenRGB의 공개 자료를 바탕으로 했습니다\n램, 키보드, AMD 그래픽카드까지 바꾸고 싶으시면 OpenRGB를 쓰시는 편이 낫습니다"],
-    ["팬 일부만 불이 들어와요", "‘헤더당 LED’ 숫자를 올려 보세요, 기가바이트 보드에서 쓰는 설정입니다"],
-    ["제 부품에서 안 되면 어떻게 하나요?", "앱에서 ‘진단 정보’를 누른 뒤 GitHub 이슈에 붙여 넣고, 어떻게 안 되는지 적어 주세요\n부품 이름만 들어 있고 사용자 이름이나 일련번호는 없습니다"],
+    ["팬 일부만 불이 들어와요", "앱의 ‘설정’에서 팬 헤더당 LED 개수를 올려 보세요\n기가바이트 보드를 쓰실 때만 있는 항목입니다"],
+    ["제 부품에서 안 되면 어떻게 하나요?", "앱의 ‘설정’에서 ‘진단 정보’를 누른 뒤 GitHub 이슈에 붙여 넣고, 어떻게 안 되는지 적어 주세요\n부품 이름과 조명 설정만 들어 있고, 사용자 이름이나 일련번호는 없습니다"],
   ],
   issue: "GitHub에 알리기",
   source: "소스 코드",
@@ -105,7 +105,7 @@ export const en: typeof ko = {
     ["If a blue warning appears, click More info, then Run anyway", "The app is made by one person and has no paid certificate, so Windows asks once"],
     ["Pick a color", "Your lights stay as they are until you do"],
   ],
-  shotAlt: "MyLight window with ten colors, brightness and speed sliders and a language menu",
+  shotAlt: "MyLight window with ten colors, five effects, and brightness and speed sliders",
   faqTitle: "Questions",
   faq: [
     ["Can I turn off all the lights in my PC?", "Yes. Choose Off as the effect and the fans on your motherboard and the graphics card go dark together. Tick Start with Windows to keep them off after a restart. Lights that stay on while the PC is shut down have to be disabled in the motherboard BIOS."],
@@ -113,8 +113,8 @@ export const en: typeof ko = {
     ["Is it really free?", "Yes. There are no ads, accounts or paid features, and the source code is on GitHub under GPL-2.0."],
     ["Is it safe to use?", "MyLight only talks to lighting chips it has identified and never sends the commands that store settings permanently. ZOTAC cards store every change by themselves, so MyLight only writes when the color really changes. MSI motherboards deserve the most care: another lighting program damaged some of their chips in the past, and MyLight has not been tried on a real MSI board yet. The app controls hardware directly, comes with no warranty, and is used at your own risk."],
     ["How is it different from OpenRGB?", "OpenRGB supports far more devices. MyLight is a small app that only matches fans and graphics cards, using protocols published by OpenRGB. For RAM, keyboards or AMD cards, OpenRGB is the right choice."],
-    ["Only part of my fan lights up", "Raise LEDs/header. This setting is for Gigabyte boards."],
-    ["What if it does not work with my part?", "Click Diagnostics to copy your part names, then paste them into a GitHub issue and describe what happens. The text contains no user name or serial number."],
+    ["Only part of my fan lights up", "Open Settings in the app and raise the number of LEDs per fan header. The option is there for Gigabyte boards."],
+    ["What if it does not work with my part?", "Choose Diagnostics under Settings to copy your part names, then paste them into a GitHub issue and describe what happens. The text contains no user name or serial number."],
   ],
   issue: "Report on GitHub",
   source: "Source code",
@@ -162,7 +162,7 @@ export const zh: typeof ko = {
     ["出现蓝色警告时，先点“更多信息”，再点“仍要运行”", "这是个人制作的软件，没有付费证书，所以 Windows 会问一次"],
     ["选一个颜色", "选颜色之前，灯光保持原样"],
   ],
-  shotAlt: "MyLight 窗口：十种颜色、亮度和速度滑块、语言菜单",
+  shotAlt: "MyLight 窗口：十种颜色、五种效果、亮度和速度滑块",
   faqTitle: "常见问题",
   faq: [
     ["能把机箱里的灯全部关掉吗？", "可以。效果选“关闭”，接在主板上的风扇和显卡的灯会一起熄灭。勾选“开机自动启动”，下次开机也会保持关闭。关机后仍然亮着的灯，需要在主板 BIOS 里关闭。"],
@@ -170,8 +170,8 @@ export const zh: typeof ko = {
     ["真的免费吗？", "是的。没有广告，不用注册，也没有付费功能。源代码以 GPL-2.0 许可证在 GitHub 上公开。"],
     ["使用安全吗？", "MyLight 只向已确认的灯光芯片发送命令，也不使用永久保存设置的命令。索泰显卡每次换色都会自行保存，所以只有颜色真的变化时才会发送。微星主板需要格外小心：过去曾有其他灯光软件损坏过部分芯片，而 MyLight 还没有在真实的微星主板上试过。本软件直接控制硬件，不提供任何保证，使用风险由用户自行承担。"],
     ["和 OpenRGB 有什么不同？", "OpenRGB 支持的设备多得多。MyLight 是只负责统一风扇和显卡颜色的小软件，灯光协议参考了 OpenRGB 的公开资料。如果要控制内存、键盘或 AMD 显卡，请使用 OpenRGB。"],
-    ["风扇只有一部分亮", "把“每接口 LED”调大。这是技嘉主板使用的设置。"],
-    ["我的硬件用不了怎么办？", "点“诊断信息”会复制硬件名称，把它贴到 GitHub issue 里并说明情况。内容不包含用户名或序列号。"],
+    ["风扇只有一部分亮", "在软件的“设置”里把每个风扇接口的 LED 数量调大。只有技嘉主板才有这一项。"],
+    ["我的硬件用不了怎么办？", "在“设置”里点“诊断信息”会复制硬件名称，把它贴到 GitHub issue 里并说明情况。内容不包含用户名或序列号。"],
   ],
   issue: "在 GitHub 反馈",
   source: "源代码",

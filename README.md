@@ -6,7 +6,7 @@ A single exe under 500 KB, written in Rust, that finds your motherboard and NVID
 
 ![MyLight window](docs/screenshot.png)
 
-[Website and download](https://eklab.kr/mylight/en/) | [한국어 설명](#한국어)
+[Website and download](https://eklab.kr/software/mylight/en/) | [한국어 설명](#한국어)
 
 ## Why
 
@@ -66,11 +66,11 @@ Licensed under [GPL-2.0-only](LICENSE). This software sends commands directly to
 
 ## 한국어
 
-**팬과 그래픽카드를 한 가지 색으로, 작은 앱 하나로.** 받는 곳은 [eklab.kr/mylight](https://eklab.kr/mylight/)입니다.
+**팬과 그래픽카드를 한 가지 색으로, 작은 앱 하나로.** 받는 곳은 [eklab.kr/software/mylight](https://eklab.kr/software/mylight/)입니다.
 
 메인보드와 엔비디아 그래픽카드를 자동으로 인식해 조명을 함께 맞추는 앱입니다. Rust로 만든 500KB 미만의 exe 하나이고, 트레이에서 메모리를 약 3MB(전용 메모리 기준) 씁니다. 설치도, 커널 드라이버도 필요 없습니다. 모르는 부품에는 명령을 보내지 않습니다.
 
-1. Windows **설정 > 개인 설정 > 동적 조명**을 끄세요. 켜져 있으면 메인보드 색을 Windows가 덮어씁니다.
+1. Windows **설정 > 개인 설정 > 동적 조명**을 끄세요. 켜 두시면 MyLight로 고른 색이 메인보드에 남지 않습니다.
 2. GCC 조명, Armoury Crate, MSI Center, FireStorm, OpenRGB 같은 다른 조명 앱을 끄세요.
 3. `MyLight.exe`를 전용 폴더에 두고 실행하세요. 한국어 윈도우에서는 처음부터 한국어로 켜지고, 언어는 **설정**에서 바꿉니다.
 

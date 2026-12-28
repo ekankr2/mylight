@@ -5,6 +5,8 @@
   "workers_dev": false,
   "assets": { "directory": "./dist", "html_handling": "force-trailing-slash", "not_found_handling": "404-page" },
   "routes": [
+    { "pattern": "eklab.kr/software/mylight", "zone_name": "eklab.kr" },
+    { "pattern": "eklab.kr/software/mylight/*", "zone_name": "eklab.kr" },
     { "pattern": "eklab.kr/mylight", "zone_name": "eklab.kr" },
     { "pattern": "eklab.kr/mylight/*", "zone_name": "eklab.kr" }
   ]

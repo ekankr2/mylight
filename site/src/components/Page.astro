@@ -1,11 +1,14 @@
 ---
 import { Image } from "astro:assets";
-import shot from "../assets/app.png";
+import shotKo from "../assets/app-ko.png";
+import shotEn from "../assets/app-en.png";
+import shotZh from "../assets/app-zh.png";
 import Pc from "./Pc.astro";
 import { groups, isTested, VERSION } from "../parts";
 import { BASE, DOWNLOAD, HOST, LANGS, REPO, sentences, SITE, SIZE, type ko } from "../text";
 
 const { t } = Astro.props as { t: typeof ko };
+const shot = t.lang === "ko" ? shotKo : t.lang === "en" ? shotEn : shotZh;
 const maker = (g: (typeof groups)[number]) => (t.lang === "ko" ? g.ko : t.lang === "en" ? g.en : g.zh);
 const lines = (a: string) => a.split("\n");
 const SWATCHES = ["#FFFFFF", "#D9D9EE", "#FF8C28", "#FF0000", "#EA005E", "#FFA0C8", "#A000FF", "#0000FF", "#0082FF", "#00FFFF"];
@@ -133,7 +136,7 @@ const ld = {
     <section class="steps">
       <h2>{t.stepsTitle}</h2>
       <ol>{t.steps.map(([h, p]) => <li><h3>{h}</h3><p>{lines(p).map((l) => <span>{l} </span>)}</p></li>)}</ol>
-      <Image src={shot} alt={t.shotAlt} width={556} loading="eager" />
+      <Image src={shot} alt={t.shotAlt} width={shot.width} loading="eager" />
     </section>
 
     <section class="faq">
@@ -215,7 +218,7 @@ const ld = {
 </html>
 
 <style is:global>
-  @font-face { font-family: Asta; src: url(/mylight/fonts/asta.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+  @font-face { font-family: Asta; src: url(/software/mylight/fonts/asta.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
   @property --hue { syntax: "<color>"; inherits: true; initial-value: #ff0000; }
   *, *::before, *::after { box-sizing: border-box; }
   * { margin: 0; }
@@ -313,7 +316,7 @@ const ld = {
   .steps li { counter-increment: s; position: relative; padding-left: 52px; }
   .steps li::before { content: counter(s); position: absolute; left: 0; top: -9px; font-size: 38px; line-height: 1.3; font-weight: 800; }
   .steps li p { margin-top: 6px; }
-  .steps img { width: 100%; max-width: 556px; height: auto; }
+  .steps img { width: 100%; max-width: 482px; height: auto; }
 
   .faq h2 { margin-bottom: 18px; }
   .qa { display: grid; gap: 8px 48px; padding-block: 28px; }

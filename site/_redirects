@@ -1,0 +1,2 @@
+/mylight /software/mylight/ 301
+/mylight/* /software/mylight/:splat 301
