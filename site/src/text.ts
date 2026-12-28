@@ -130,7 +130,7 @@ export const en: typeof ko = {
   notes: "Release notes",
   footer: `MyLight ${VERSION}. Not affiliated with OpenRGB or any hardware maker`,
   other: "MouseMatch, Windows mouse feel for Mac",
-  tip: { title: "Buy me a coffee", note: "Any amount is welcome. Everything stays free either way", ethereum: "Ethereum", arbitrum: "Arbitrum", polygon: "Polygon", solana: "Solana", tron: "Tron", usdtOnly: "USDT only", copy: "Copy address", copied: "Copied", close: "Close" },
+  tip: { title: "Donate", note: "Any amount is welcome. Everything stays free either way", ethereum: "Ethereum", arbitrum: "Arbitrum", polygon: "Polygon", solana: "Solana", tron: "Tron", usdtOnly: "USDT only", copy: "Copy address", copied: "Copied", close: "Close" },
   maker: "Made by EKLAB",
 };
 
@@ -189,7 +189,7 @@ export const zh: typeof ko = {
   notes: "更新记录",
   footer: `MyLight ${VERSION}。个人制作，与 OpenRGB 及各硬件厂商无关`,
   other: "MouseMatch，Mac 鼠标手感软件",
-  tip: { title: "请我喝杯咖啡", note: "金额随意，不赞助也可以免费使用全部功能", ethereum: "以太坊", arbitrum: "Arbitrum", polygon: "Polygon", solana: "Solana", tron: "波场 TRON", usdtOnly: "仅 USDT", copy: "复制地址", copied: "已复制", close: "关闭" },
+  tip: { title: "赞助", note: "金额随意，不赞助也可以免费使用全部功能", ethereum: "以太坊", arbitrum: "Arbitrum", polygon: "Polygon", solana: "Solana", tron: "波场 TRON", usdtOnly: "仅 USDT", copy: "复制地址", copied: "已复制", close: "关闭" },
   maker: "制作 EKLAB",
 };
 
