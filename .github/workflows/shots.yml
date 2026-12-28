@@ -1,0 +1,19 @@
+name: shots
+on:
+  push:
+    branches: [main]
+    paths: [src/window.rs, src/lang.rs, scripts/shots.ps1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: cargo build --locked --features demo
+      - run: scripts/shots.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots

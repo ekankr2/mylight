@@ -204,7 +204,7 @@ pub struct Settings {
 
 impl Settings {
     pub fn load(file: PathBuf) -> Settings {
-        let mut s = Settings { current: None, count_code: 1, presets: BTreeMap::new(), language: "en".into(), file };
+        let mut s = Settings { current: None, count_code: 1, presets: BTreeMap::new(), language: crate::lang::system().into(), file };
         let text = std::fs::read_to_string(&s.file).unwrap_or_default();
         for line in text.trim_start_matches('\u{feff}').lines() {
             match line.split_once('=') {

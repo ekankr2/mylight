@@ -137,6 +137,14 @@ impl Hardware {
     }
 
     pub fn detect() -> Hardware {
+        if cfg!(feature = "demo") {
+            let mut h = Hardware { board_name: "Demo".into(), ..Hardware::default() };
+            if std::env::var_os("MYLIGHT_EMPTY").is_none() {
+                h.board = BoardModel::find(VERIFIED_BOARDS[0]);
+                h.gpu = GpuModel::find(r"PCI\VEN_10DE&DEV_2F04&SUBSYS_176419DA");
+            }
+            return h;
+        }
         let bios = |v| registry::get_string(HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\BIOS", v).unwrap_or_default();
         let (maker, product) = (bios("BaseBoardManufacturer"), bios("BaseBoardProduct"));
         let mut h = Hardware { board_name: format!("{maker} {product}").trim().into(), ..Hardware::default() };

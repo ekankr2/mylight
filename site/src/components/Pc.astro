@@ -1,0 +1,55 @@
+---
+// 어항형 케이스를 옆에서 본 모습. 불빛 색은 --c 하나로 정한다.
+const { label } = Astro.props;
+const N = 12;
+const arc = (r: number, i: number) => {
+  const p = (d: number) => [r * Math.cos((d * Math.PI) / 180), r * Math.sin((d * Math.PI) / 180)].map((v) => v.toFixed(2)).join(" ");
+  const a = (i * 360) / N - 90;
+  return `M${p(a)}A${r} ${r} 0 0 1 ${p(a + 360 / N + 0.6)}`;
+};
+const blades = Array.from({ length: 9 }, (_, i) => i * 40);
+---
+<svg viewBox="0 0 640 560" role="img" aria-label={label} class="pc">
+  <defs>
+    <filter id="blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="15" /></filter>
+    <clipPath id="glass"><rect x="26" y="26" width="588" height="488" rx="5" /></clipPath>
+  </defs>
+
+  <rect x="60" y="528" width="76" height="16" fill="#0a0a0b" /><rect x="504" y="528" width="76" height="16" fill="#0a0a0b" />
+  <rect x="10" y="10" width="620" height="520" rx="14" fill="#1a1b1e" />
+  <rect x="26" y="26" width="588" height="488" rx="5" fill="#08090a" />
+
+  <g clip-path="url(#glass)">
+    <g class="lit"><path d="M60 392H424V420H60Z" class="wash" filter="url(#blur)" /><path d="M64 62H92V250H64Z" class="wash" filter="url(#blur)" /></g>
+
+    <rect x="58" y="52" width="336" height="430" rx="3" fill="#17181b" />
+    <g stroke="#232529" stroke-width="2" fill="none">
+      <path d="M110 262H340M110 270H300M120 452H250L268 434M350 262V200" /><path d="M372 300V470M364 300V440" />
+    </g>
+    <path d="M58 52H104V236L92 250H58Z" fill="#26282c" />
+    <path d="M112 52H288V84H112Z" fill="#26282c" />
+    <g stroke="#17181b" stroke-width="3"><path d="M124 52V84M138 52V84M152 52V84M166 52V84M180 52V84M194 52V84M208 52V84M222 52V84M236 52V84M250 52V84M264 52V84" /></g>
+    <g fill="#212327"><rect x="320" y="72" width="11" height="166" /><rect x="336" y="72" width="11" height="166" /><rect x="358" y="72" width="11" height="166" /><rect x="374" y="72" width="11" height="166" /></g>
+    <circle cx="207" cy="164" r="61" fill="#202226" stroke="#2f3136" stroke-width="3" /><circle cx="207" cy="164" r="46" fill="#0f1012" />
+    <path d="M262 190C300 214 300 40 330 20M268 172C322 190 322 40 352 20" stroke="#0c0d0e" stroke-width="13" fill="none" />
+    <rect x="276" y="430" width="100" height="42" rx="3" fill="#26282c" />
+    <g class="lit"><path d="M84 66V226" class="tube" /><path d="M288 451H364" class="tube" /></g>
+
+    <rect x="58" y="296" width="372" height="92" rx="5" fill="#2a2c31" />
+    <path d="M58 296H430V318H58Z" fill="#33363b" />
+    <path d="M396 318H430V388H378Z" fill="#212327" />
+    <text x="86" y="361" class="lit word">MyLight</text>
+    <g class="lit"><path d="M66 391H420" class="tube wide" /></g>
+  </g>
+
+  {[114, 270, 426].map((y) => (
+    <g transform={`translate(534 ${y})`}>
+      <rect x="-76" y="-76" width="152" height="152" rx="9" fill="#101113" stroke="#2b2d31" stroke-width="2" />
+      <g class="lit"><circle r="62" class="haze" filter="url(#blur)" /></g>
+      <circle r="57" fill="#0c0d0e" />
+      <g class="lit">{blades.map((d) => <path d="M12 -8C28 -20 40 -36 38 -52A64 64 0 0 1 54 -20C46 -6 30 2 14 4Z" class="blade" transform={`rotate(${d})`} />)}</g>
+      <circle r="17" fill="#1b1c1f" stroke="#2f3136" stroke-width="2" />
+      <g class="lit ring">{Array.from({ length: N }, (_, i) => <path d={arc(62, i)} style={`--i:${i}`} />)}</g>
+    </g>
+  ))}
+</svg>

@@ -28,7 +28,6 @@ const EDGE: Rgb = Rgb(70, 73, 82);
 const TEXT: Rgb = Rgb(236, 237, 240);
 const DIM: Rgb = Rgb(166, 170, 180);
 const ACCENT: Rgb = Rgb(120, 190, 255);
-const GOOD: Rgb = Rgb(120, 215, 150);
 const BAD: Rgb = Rgb(255, 150, 120);
 
 const SWATCHES: [Rgb; 10] = [
@@ -51,30 +50,33 @@ const SS_NOPREFIX: u32 = 0x80;
 const SS_CENTERIMAGE: u32 = 0x200;
 
 // Control numbers
-const PRESET: i32 = 100;
-const SAVE: i32 = 101;
-const DELETE: i32 = 102;
-const LINKED: i32 = 103;
-const BRIGHTNESS: i32 = 104;
-const SPEED: i32 = 105;
-const LEDS: i32 = 106;
+const LINKED: i32 = 100;
+const OTHER_COLOR: i32 = 101;
+const BRIGHTNESS: i32 = 102;
+const SPEED: i32 = 103;
+const PRESET: i32 = 104;
+const SAVE: i32 = 105;
+const DELETE: i32 = 106;
 const AUTOSTART: i32 = 107;
-const DIAGNOSTICS: i32 = 108;
-const LANGUAGE: i32 = 109;
-const EFFECT: i32 = 200; // + row
-const COLOR: i32 = 220; // + row
-const SWATCH: i32 = 240; // + index
-const NAME: i32 = 260; // + row
-const L_PRESET: i32 = 300;
-const L_BRIGHTNESS: i32 = 301;
-const L_SPEED: i32 = 302;
-const L_LEDS: i32 = 303;
-const V_BRIGHTNESS: i32 = 304;
-const V_SPEED: i32 = 305;
-const STATUS: i32 = 306;
+const OPTIONS: i32 = 108;
+const EFFECT: i32 = 200; // + position in Effect::ALL
+const SWATCH: i32 = 220; // + index
+const ZONE: i32 = 240; // + row
+const L_BRIGHTNESS: i32 = 300;
+const L_SPEED: i32 = 301;
+const L_PRESET: i32 = 302;
+const V_BRIGHTNESS: i32 = 303;
+const V_SPEED: i32 = 304;
+const STATUS: i32 = 305;
+
+const WIDTH: i32 = 460;
+/// Height of the coloured area at the top, and of the strip in it that hints at movement
+const TOP: i32 = 128;
+const STRIP: i32 = 26;
 
 struct Ui {
     font: Cell<HFONT>,
+    big: Cell<HFONT>,
     back: HBRUSH,
     selected: Cell<usize>,
     autostart: Cell<bool>,
@@ -125,11 +127,16 @@ fn confirm(text: &str) -> bool {
 }
 
 /// Shows a popup menu, below control `under` or at the mouse, and returns the chosen index.
-pub fn menu(owner: HWND, items: &[String], checked: Option<usize>, under: Option<i32>) -> Option<usize> {
+/// An empty item is a separator.
+pub fn menu(owner: HWND, items: &[String], checked: &[usize], under: Option<i32>) -> Option<usize> {
     unsafe {
         let m = CreatePopupMenu();
         for (i, s) in items.iter().enumerate() {
-            let flags = if checked == Some(i) { MF_STRING | MF_CHECKED } else { MF_STRING };
+            let flags = match s.as_str() {
+                "" => MF_SEPARATOR,
+                _ if checked.contains(&i) => MF_STRING | MF_CHECKED,
+                _ => MF_STRING,
+            };
             AppendMenuW(m, flags, i + 1, wide(s).as_ptr());
         }
         let mut p = POINT { x: 0, y: 0 };
@@ -157,6 +164,10 @@ fn has_rainbow() -> bool {
     app().hw.board.as_ref().is_some_and(|b| b.rainbow)
 }
 
+fn selected() -> usize {
+    ui(|u| u.selected.get()).unwrap_or(0)
+}
+
 fn row_id(row: usize) -> &'static str {
     let a = app();
     if a.look.borrow().linked { ALL_ID } else { a.zones.get(row).map_or(ALL_ID, |z| &z.id) }
@@ -172,55 +183,55 @@ fn effect_name(e: Effect) -> &'static str {
     })
 }
 
-fn offered_effects() -> Vec<Effect> {
-    let rainbow = app().look.borrow().linked && has_rainbow();
-    Effect::ALL.into_iter().filter(|e| rainbow || *e != Effect::Rainbow).collect()
+fn offered(e: Effect) -> bool {
+    e != Effect::Rainbow || app().look.borrow().linked && has_rainbow()
 }
 
 fn shown_effect(row: usize) -> Effect {
     let e = app().look.borrow().effective(row_id(row)).effect;
-    if offered_effects().contains(&e) { e } else { Effect::Cycle }
+    if offered(e) { e } else { Effect::Cycle }
 }
 
-fn led_text(code: u8) -> String {
-    tf(Msg::UpTo, ["32", "64", "256"][code as usize])
+fn is_animated(e: Effect) -> bool {
+    !matches!(e, Effect::Static | Effect::Off)
 }
 
 // ---- layout ----
 
 /// Position of every control: id, x, y, width, height, visible.
 fn layout() -> (Vec<(i32, i32, i32, i32, i32, bool)>, i32) {
-    let shown = if app().look.borrow().linked { 1 } else { rows() };
-    let mut v = vec![
-        (L_PRESET, 20, 18, 62, 24, true),
-        (PRESET, 84, 16, 190, 28, true),
-        (SAVE, 282, 16, 66, 28, true),
-        (DELETE, 354, 16, 66, 28, true),
-        (LINKED, 20, 56, 300, 26, true),
-    ];
-    for i in 0..rows() {
-        let (y, on) = (92 + i as i32 * 38, i < shown);
-        v.push((NAME + i as i32, 20, y, 112, 24, on));
-        v.push((EFFECT + i as i32, 134, y - 2, 150, 28, on));
-        v.push((COLOR + i as i32, 296, y - 2, 124, 28, on));
+    let shown = if app().look.borrow().linked { 1 } else { rows() as i32 };
+    let mut v = Vec::new();
+    for i in 0..rows() as i32 {
+        let (left, right) = (WIDTH * i / shown, WIDTH * (i + 1) / shown);
+        v.push((ZONE + i, left, 0, right - left, TOP, i < shown));
     }
-    let y = 92 + shown as i32 * 38;
-    v.extend((0..SWATCHES.len() as i32).map(|i| (SWATCH + i, 20 + i * 41, y + 8, 31, 28, true)));
+    v.extend((0..SWATCHES.len() as i32).map(|i| (SWATCH + i, 20 + i * 42, 150, 42, 52, true)));
+    let effects = Effect::ALL.into_iter().filter(|e| offered(*e)).count() as i32;
+    let mut place = 0;
+    for (i, e) in Effect::ALL.into_iter().enumerate() {
+        let on = offered(e);
+        v.push((EFFECT + i as i32, 20 + 420 * place / effects, 212, 420 / effects, 36, on));
+        place += on as i32;
+    }
     v.extend([
-        (L_BRIGHTNESS, 20, y + 56, 90, 24, true),
-        (BRIGHTNESS, 110, y + 54, 250, 28, true),
-        (V_BRIGHTNESS, 362, y + 56, 58, 24, true),
-        (L_SPEED, 20, y + 94, 90, 24, true),
-        (SPEED, 110, y + 92, 250, 28, true),
-        (V_SPEED, 362, y + 94, 58, 24, true),
-        (L_LEDS, 20, y + 136, 112, 24, true),
-        (LEDS, 134, y + 134, 150, 28, true),
-        (DIAGNOSTICS, 296, y + 134, 124, 28, true),
-        (AUTOSTART, 20, y + 174, 264, 26, true),
-        (LANGUAGE, 296, y + 172, 124, 28, true),
-        (STATUS, 20, y + 214, 400, 44, true),
+        (LINKED, 20, 264, 270, 30, rows() > 1),
+        (OTHER_COLOR, 330, 264, 110, 30, true),
+        (L_BRIGHTNESS, 20, 314, 80, 28, true),
+        (BRIGHTNESS, 100, 314, 280, 28, true),
+        (V_BRIGHTNESS, 382, 314, 58, 28, true),
+        (L_SPEED, 20, 350, 80, 28, true),
+        (SPEED, 100, 350, 280, 28, true),
+        (V_SPEED, 382, 350, 58, 28, true),
+        (L_PRESET, 20, 400, 80, 32, true),
+        (PRESET, 100, 400, 180, 32, true),
+        (SAVE, 288, 400, 72, 32, true),
+        (DELETE, 368, 400, 72, 32, true),
+        (AUTOSTART, 20, 446, 270, 32, true),
+        (OPTIONS, 330, 446, 110, 32, true),
+        (STATUS, 20, 494, 420, 48, true),
     ]);
-    (v, y + 268)
+    (v, 550)
 }
 
 fn place_all() {
@@ -232,7 +243,7 @@ fn place_all() {
             ShowWindow(c, if on { SW_SHOWNA } else { SW_HIDE });
         }
         let win = app().ui.get();
-        let mut r = RECT { left: 0, top: 0, right: px(440), bottom: px(height) };
+        let mut r = RECT { left: 0, top: 0, right: px(WIDTH), bottom: px(height) };
         AdjustWindowRectEx(&mut r, STYLE, 0, 0);
         SetWindowPos(win, null_mut(), 0, 0, r.right - r.left, r.bottom - r.top, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
         InvalidateRect(win, null(), 1);
@@ -248,38 +259,40 @@ fn refresh() {
     let supported = !a.zones.is_empty();
     let linked = a.look.borrow().linked;
     for (id, m) in [
+        (LINKED, Msg::SameForAll),
+        (OTHER_COLOR, Msg::OtherColor),
+        (L_BRIGHTNESS, Msg::Brightness),
+        (L_SPEED, Msg::Speed),
         (L_PRESET, Msg::Preset),
         (SAVE, Msg::Save),
         (DELETE, Msg::Delete),
-        (LINKED, Msg::SameForAll),
-        (L_BRIGHTNESS, Msg::Brightness),
-        (L_SPEED, Msg::Speed),
-        (L_LEDS, Msg::LedsPerHeader),
         (AUTOSTART, Msg::Autostart),
-        (DIAGNOSTICS, Msg::Diagnostics),
+        (OPTIONS, Msg::Options),
     ] {
         set_text(id, t(m));
     }
-    let mut animated = false;
     for i in 0..rows() {
-        let n = i as i32;
-        let e = shown_effect(i);
-        let c = a.look.borrow().get(row_id(i)).color;
-        set_text(NAME + n, &if linked { t(Msg::Everything).into() } else { a.zones.get(i).map(|z| z.name()).unwrap_or_default() });
-        set_text(EFFECT + n, effect_name(e));
-        set_text(COLOR + n, &if e.has_color() { format!("#{}", c.hex()) } else { String::new() });
-        enable(EFFECT + n, supported);
-        enable(COLOR + n, supported && e.has_color());
-        animated |= (!linked || i == 0) && !matches!(e, Effect::Static | Effect::Off);
+        let name = if !supported {
+            t(Msg::NothingFound).into()
+        } else if linked {
+            t(Msg::Everything).into()
+        } else {
+            a.zones[i].name()
+        };
+        set_text(ZONE + i as i32, &name);
+        enable(ZONE + i as i32, supported);
+    }
+    for (i, e) in Effect::ALL.into_iter().enumerate() {
+        set_text(EFFECT + i as i32, effect_name(e));
+        enable(EFFECT + i as i32, supported);
     }
     set_text(PRESET, a.preset.borrow().as_deref().unwrap_or(""));
-    set_text(LEDS, &led_text(a.settings.borrow().count_code));
-    set_text(LANGUAGE, LANGUAGES[lang::current()].1);
-    for id in [PRESET, SAVE, DELETE, LINKED, BRIGHTNESS, AUTOSTART].into_iter().chain(SWATCH..SWATCH + SWATCHES.len() as i32) {
+    for id in [OTHER_COLOR, LINKED, BRIGHTNESS, SAVE, AUTOSTART].into_iter().chain(SWATCH..SWATCH + SWATCHES.len() as i32) {
         enable(id, supported);
     }
-    enable(SPEED, animated);
-    enable(LEDS, a.hw.board.as_ref().is_some_and(|b| b.maker == Maker::Gigabyte));
+    enable(PRESET, supported && !a.settings.borrow().presets.is_empty());
+    enable(DELETE, supported && a.preset.borrow().is_some());
+    enable(SPEED, supported && (0..rows()).any(|i| is_animated(shown_effect(i))));
     let (b, s) = (a.look.borrow().brightness, a.look.borrow().speed);
     unsafe {
         SendMessageW(item(BRIGHTNESS), TBM_SETPOS, 1, b as isize);
@@ -289,6 +302,21 @@ fn refresh() {
     set_text(V_SPEED, &s.to_string());
     update_status();
     place_all();
+    tint_caption();
+}
+
+/// The title bar continues the coloured area. Windows 10 ignores this and keeps its dark one.
+fn tint_caption() {
+    let a = app();
+    let (mut back, mut text) = (PANEL, TEXT);
+    let z = a.look.borrow().get(ALL_ID);
+    if !a.zones.is_empty() && a.look.borrow().linked && z.effect.has_color() {
+        back = z.color;
+        text = if back.is_light() { Rgb::BLACK } else { Rgb::WHITE };
+    }
+    for (attribute, c) in [(35, cref(back)), (36, cref(text))] {
+        unsafe { DwmSetWindowAttribute(a.ui.get(), attribute, &c as *const u32 as _, 4) };
+    }
 }
 
 pub fn update_status() {
@@ -298,7 +326,7 @@ pub fn update_status() {
     }
     let s = a.status();
     if a.zones.is_empty() {
-        set_text(STATUS, t(Msg::NothingFound));
+        set_text(STATUS, t(Msg::NothingSent));
     } else if s.text.is_empty() {
         set_text(STATUS, t(Msg::Looking));
     } else {
@@ -308,13 +336,18 @@ pub fn update_status() {
 
 fn apply_font() {
     unsafe {
-        let height = -(px(96) * 95 / 720); // 9.5 pt
-        let font = CreateFontW(height, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, wide(LANGUAGES[lang::current()].2).as_ptr());
+        let make = |tenths: i32, weight| {
+            let height = -(px(96) * tenths / 720);
+            CreateFontW(height, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 5, 0, wide(LANGUAGES[lang::current()].2).as_ptr())
+        };
+        let (font, big) = (make(105, 400), make(200, 700));
         for (id, ..) in layout().0 {
             SendMessageW(item(id), WM_SETFONT, font as usize, 0);
         }
-        if let Some(old) = ui(|u| u.font.replace(font)) {
-            DeleteObject(old as _);
+        if let Some(old) = ui(|u| [u.font.replace(font), u.big.replace(big)]) {
+            old.iter().for_each(|f| {
+                DeleteObject(*f as _);
+            });
         }
     }
 }
@@ -391,7 +424,7 @@ fn choose_preset() {
     }
     let shown: Vec<String> = names.iter().map(|n| n.replace('&', "&&")).collect();
     let current = a.preset.borrow().as_ref().and_then(|p| names.iter().position(|n| n == p));
-    let Some(i) = menu(a.ui.get(), &shown, current, Some(PRESET)) else { return };
+    let Some(i) = menu(a.ui.get(), &shown, current.as_slice(), Some(PRESET)) else { return };
     let look = a.settings.borrow().presets.get(&names[i]).cloned();
     if let Some(l) = look {
         a.look.replace(l);
@@ -437,9 +470,38 @@ fn copy_diagnostics() {
     message(&if ok { format!("{}\n\n{text}", t(Msg::Copied)) } else { text });
 }
 
+/// Everything that is set once and then left alone.
+fn options() {
+    let a = app();
+    let mut items: Vec<String> = LANGUAGES.iter().map(|l| l.1.into()).collect();
+    let mut checked = vec![lang::current()];
+    if a.hw.board.as_ref().is_some_and(|b| b.maker == Maker::Gigabyte) {
+        items.push(String::new());
+        checked.push(items.len() + a.settings.borrow().count_code as usize);
+        items.extend(["32", "64", "256"].map(|n| tf(Msg::LedsPerHeader, n)));
+    }
+    items.extend([String::new(), t(Msg::Diagnostics).into()]);
+    let last = items.len() - 1;
+    match menu(a.ui.get(), &items, &checked, Some(OPTIONS)) {
+        Some(i) if i < LANGUAGES.len() => {
+            lang::set(i);
+            a.settings.borrow_mut().language = LANGUAGES[i].0.into();
+            a.save();
+            apply_font();
+            refresh();
+            a.send(false); // rewrites the status line in the new language
+        }
+        Some(i) if i == last => copy_diagnostics(),
+        Some(i) => {
+            a.settings.borrow_mut().count_code = (i - LANGUAGES.len() - 1) as u8;
+            a.commit(true);
+        }
+        None => {}
+    }
+}
+
 fn click(id: i32) {
     let a = app();
-    let win = a.ui.get();
     match id {
         PRESET => choose_preset(),
         SAVE => save_preset(),
@@ -451,15 +513,6 @@ fn click(id: i32) {
             refresh();
             a.changed();
         }
-        LEDS => {
-            let current = a.settings.borrow().count_code;
-            let items: Vec<String> = (0..3).map(led_text).collect();
-            if let Some(i) = menu(win, &items, Some(current as usize), Some(LEDS)) {
-                a.settings.borrow_mut().count_code = i as u8;
-                refresh();
-                a.commit(true);
-            }
-        }
         AUTOSTART => {
             let on = !registry::autostart();
             if !registry::set_autostart(on) {
@@ -468,41 +521,22 @@ fn click(id: i32) {
             ui(|u| u.autostart.set(registry::autostart()));
             refresh();
         }
-        DIAGNOSTICS => copy_diagnostics(),
-        LANGUAGE => {
-            let items: Vec<String> = LANGUAGES.iter().map(|l| l.1.into()).collect();
-            if let Some(i) = menu(win, &items, Some(lang::current()), Some(LANGUAGE)) {
-                lang::set(i);
-                a.settings.borrow_mut().language = LANGUAGES[i].0.into();
-                a.save();
-                apply_font();
-                refresh();
-                a.send(false); // rewrites the status line in the new language
-            }
-        }
-        _ if (EFFECT..EFFECT + rows() as i32).contains(&id) => {
-            let row = (id - EFFECT) as usize;
-            let effects = offered_effects();
-            let items: Vec<String> = effects.iter().map(|e| effect_name(*e).into()).collect();
-            let current = effects.iter().position(|e| *e == shown_effect(row));
-            if let Some(i) = menu(win, &items, current, Some(id)) {
-                let zone = row_id(row); // reads the look, so it must come before borrow_mut
-                let mut z = a.look.borrow().get(zone);
-                z.effect = effects[i];
-                a.look.borrow_mut().set(zone, z);
-                ui(|u| u.selected.set(row));
-                refresh();
-                a.changed();
-            }
-        }
-        _ if (COLOR..COLOR + rows() as i32).contains(&id) => {
-            let row = (id - COLOR) as usize;
-            ui(|u| u.selected.set(row));
+        OTHER_COLOR => pick_color(selected()),
+        OPTIONS => options(),
+        _ if (EFFECT..EFFECT + Effect::ALL.len() as i32).contains(&id) => {
+            let zone = row_id(selected()); // reads the look, so it must come before borrow_mut
+            let mut z = a.look.borrow().get(zone);
+            z.effect = Effect::ALL[(id - EFFECT) as usize];
+            a.look.borrow_mut().set(zone, z);
             refresh();
-            pick_color(row);
+            a.changed();
+        }
+        _ if (ZONE..ZONE + rows() as i32).contains(&id) => {
+            ui(|u| u.selected.set((id - ZONE) as usize));
+            refresh();
         }
         _ if (SWATCH..SWATCH + SWATCHES.len() as i32).contains(&id) => {
-            set_color(ui(|u| u.selected.get()).unwrap_or(0), SWATCHES[(id - SWATCH) as usize]);
+            set_color(selected(), SWATCHES[(id - SWATCH) as usize]);
         }
         _ => {}
     }
@@ -572,48 +606,121 @@ unsafe fn draw_button(d: &DRAWITEMSTRUCT) {
     GetWindowTextW(d.hwndItem, buf.as_mut_ptr(), 256);
     let s = narrow(&buf);
 
+    if (ZONE..ZONE + 20).contains(&id) {
+        return draw_zone(dc, r, (id - ZONE) as usize, &s, disabled, focused);
+    }
+    if (SWATCH..SWATCH + SWATCHES.len() as i32).contains(&id) {
+        return draw_swatch(dc, r, SWATCHES[(id - SWATCH) as usize], disabled, focused);
+    }
+    if (EFFECT..EFFECT + Effect::ALL.len() as i32).contains(&id) {
+        return draw_effect(dc, r, Effect::ALL[(id - EFFECT) as usize], &s, disabled, focused);
+    }
     if id == LINKED || id == AUTOSTART {
         fill(dc, &r, BACK);
         let on = if id == LINKED { app().look.borrow().linked } else { ui(|u| u.autostart.get()).unwrap_or(false) };
         let (n, top) = (px(16), (r.bottom - px(16)) / 2);
         let b = RECT { left: 0, top, right: n, bottom: top + n };
-        fill(dc, &b, if on && !disabled { Rgb(0, 103, 192) } else { PANEL });
+        fill(dc, &b, if on && !disabled { TEXT } else { PANEL });
         frame(dc, &b, if focused { ACCENT } else { DIM });
         if on {
             let p = |x: i32, y: i32| POINT { x: px(x), y: top + px(y) };
-            shape(dc, &[p(3, 8), p(7, 12), p(13, 5), p(12, 4), p(7, 9), p(4, 7)], TEXT);
+            shape(dc, &[p(3, 8), p(7, 12), p(13, 5), p(12, 4), p(7, 9), p(4, 7)], BACK);
         }
         text_in(dc, &s, RECT { left: n + px(7), ..r }, fg, DT_LEFT);
         return;
     }
-    let row_color = (COLOR..COLOR + 20).contains(&id).then(|| app().look.borrow().get(row_id((id - COLOR) as usize)).color);
-    let swatch = (id - SWATCH) as usize;
-    let back = match row_color {
-        Some(c) if !disabled => c,
-        _ if id >= SWATCH && swatch < SWATCHES.len() && !disabled => SWATCHES[swatch],
-        _ => PANEL,
-    };
-    fill(dc, &r, back);
+    fill(dc, &r, PANEL);
     frame(dc, &r, edge);
-    if focused {
-        frame(dc, &RECT { left: 1, top: 1, right: r.right - 1, bottom: r.bottom - 1 }, ACCENT);
-    }
-    if id >= SWATCH && swatch < SWATCHES.len() {
-        return; // its text is only for screen readers
-    }
-    let dropdown = matches!(id, PRESET | LEDS | LANGUAGE) || (EFFECT..EFFECT + 20).contains(&id);
-    if dropdown {
-        let (x, y) = (r.right - px(15), r.bottom / 2);
+    if id == PRESET || id == OPTIONS {
+        let (x, y) = (r.right - px(16), r.bottom / 2);
         let w = px(4);
         shape(dc, &[POINT { x: x - w, y: y - w / 2 }, POINT { x: x + w, y: y - w / 2 }, POINT { x, y: y + w / 2 }], fg);
-        text_in(dc, &s, RECT { left: px(9), right: r.right - px(24), ..r }, fg, DT_LEFT);
+        text_in(dc, &s, RECT { left: px(11), right: r.right - px(26), ..r }, fg, DT_LEFT);
     } else {
-        let c = match row_color {
-            Some(c) if c.is_light() => Rgb::BLACK,
-            Some(_) => Rgb::WHITE,
-            None => fg,
-        };
-        text_in(dc, &s, r, c, DT_CENTER);
+        text_in(dc, &s, r, fg, DT_CENTER);
+    }
+}
+
+/// A triangle standing on the lower edge of `r`, pointing up at what is selected.
+unsafe fn pointer(dc: HDC, r: &RECT, c: Rgb) {
+    let (x, w) = ((r.left + r.right) / 2, px(8));
+    shape(dc, &[POINT { x: x - w, y: r.bottom }, POINT { x: x + w, y: r.bottom }, POINT { x, y: r.bottom - w }], c);
+}
+
+fn hue(part: f64) -> Rgb {
+    let f = |shift: f64| (((part * 6.0 + shift) % 6.0 - 3.0).abs() - 1.0).clamp(0.0, 1.0) * 255.0;
+    Rgb(f(0.0) as u8, f(4.0) as u8, f(2.0) as u8)
+}
+
+/// Part of the coloured area at the top: what one zone, or all of them, is showing.
+unsafe fn draw_zone(dc: HDC, r: RECT, row: usize, name: &str, disabled: bool, focused: bool) {
+    let linked = app().look.borrow().linked;
+    let z = app().look.borrow().get(row_id(row));
+    let effect = shown_effect(row);
+    let lit = !disabled && effect.has_color();
+    let back = if lit { z.color } else { PANEL };
+    let fg = match () {
+        _ if !lit => TEXT,
+        _ if back.is_light() => Rgb::BLACK,
+        _ => Rgb::WHITE,
+    };
+    fill(dc, &r, back);
+    if !disabled && is_animated(effect) {
+        let n = 60;
+        for i in 0..n {
+            let part = i as f64 / n as f64;
+            let c = if effect == Effect::Breathe { z.color.dimmed((255.0 * (0.5 + 0.5 * (part * 12.566).cos())) as u8) } else { hue(part) };
+            fill(dc, &RECT { left: r.right * i / n, right: r.right * (i + 1) / n, top: r.bottom - px(STRIP), bottom: r.bottom }, c);
+        }
+    }
+    let old = SelectObject(dc, ui(|u| if linked { u.big.get() } else { u.font.get() }).unwrap_or(null_mut()) as _);
+    let left = px(if linked { 20 } else { 12 });
+    let mut area = RECT { left, top: px(if linked { 18 } else { 14 }), right: r.right - px(6), bottom: r.bottom };
+    SetBkMode(dc, TRANSPARENT as _);
+    SetTextColor(dc, cref(fg));
+    let w: Vec<u16> = name.encode_utf16().collect();
+    let height = DrawTextW(dc, w.as_ptr(), w.len() as i32, &mut area, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX);
+    SelectObject(dc, ui(|u| u.font.get()).unwrap_or(null_mut()) as _);
+    if !disabled {
+        let top = area.top + height + px(3);
+        let mut line = effect_name(effect).to_string();
+        if linked && lit {
+            line += &format!("  #{}", z.color.hex());
+        }
+        text_in(dc, &line, RECT { left, top, right: r.right, bottom: top + px(22) }, fg, DT_LEFT);
+    }
+    SelectObject(dc, old);
+    if !linked && row == selected() {
+        pointer(dc, &r, BACK);
+    }
+    if focused {
+        frame(dc, &r, fg);
+        frame(dc, &RECT { left: 1, top: 1, right: r.right - 1, bottom: r.bottom - 1 }, fg);
+    }
+}
+
+unsafe fn draw_swatch(dc: HDC, r: RECT, c: Rgb, disabled: bool, focused: bool) {
+    let z = app().look.borrow().get(row_id(selected()));
+    let square = RECT { bottom: r.bottom - px(12), ..r };
+    fill(dc, &r, BACK);
+    fill(dc, &square, if disabled { PANEL } else { c });
+    if focused {
+        for i in 0..px(3) {
+            frame(dc, &RECT { left: i, top: i, right: square.right - i, bottom: square.bottom - i }, if c.is_light() { Rgb::BLACK } else { Rgb::WHITE });
+        }
+    }
+    if !disabled && z.effect.has_color() && z.color == c {
+        pointer(dc, &r, TEXT);
+    }
+}
+
+unsafe fn draw_effect(dc: HDC, r: RECT, e: Effect, name: &str, disabled: bool, focused: bool) {
+    let on = !disabled && shown_effect(selected()) == e;
+    fill(dc, &r, BACK);
+    text_in(dc, name, r, if on { TEXT } else if disabled { EDGE } else { DIM }, DT_CENTER);
+    fill(dc, &RECT { top: r.bottom - px(if on { 3 } else { 1 }), ..r }, if on { TEXT } else { EDGE });
+    if focused {
+        frame(dc, &r, ACCENT);
     }
 }
 
@@ -628,7 +735,13 @@ unsafe fn draw_slider(d: &NMCUSTOMDRAW) -> LRESULT {
     match d.dwItemSpec as u32 {
         TBCD_CHANNEL => {
             let y = (d.rc.top + d.rc.bottom) / 2;
-            fill(d.hdc, &RECT { top: y - px(1), bottom: y + px(1), ..d.rc }, if on { DIM } else { EDGE });
+            let track = RECT { top: y - px(1), bottom: y + px(1), ..d.rc };
+            fill(d.hdc, &track, EDGE);
+            if on {
+                let mut thumb: RECT = zeroed();
+                SendMessageW(d.hdr.hwndFrom, TBM_GETTHUMBRECT, 0, &mut thumb as *mut RECT as _);
+                fill(d.hdc, &RECT { right: thumb.left, ..track }, TEXT);
+            }
         }
         TBCD_THUMB => {
             let c = if !on { EDGE } else if GetFocus() == d.hdr.hwndFrom { ACCENT } else { TEXT };
@@ -670,16 +783,7 @@ unsafe extern "system" fn ui_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LR
             let id = GetDlgCtrlID(lp as HWND);
             let a = app();
             let c = match id {
-                STATUS if a.zones.is_empty() => BAD,
-                STATUS => match a.status() {
-                    s if s.text.is_empty() => DIM,
-                    s if s.ok => GOOD,
-                    _ => BAD,
-                },
-                _ if (NAME..NAME + 20).contains(&id) => {
-                    let selected = ui(|u| u.selected.get()) == Some((id - NAME) as usize);
-                    if selected && !a.look.borrow().linked { ACCENT } else { TEXT }
-                }
+                STATUS if !a.zones.is_empty() && !a.status().text.is_empty() && !a.status().ok => BAD,
                 V_BRIGHTNESS | V_SPEED => TEXT,
                 _ => DIM,
             };
@@ -691,6 +795,7 @@ unsafe extern "system" fn ui_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LR
             app().ui.set(null_mut());
             if let Some(u) = UI.with(|u| u.borrow_mut().take()) {
                 DeleteObject(u.font.get() as _);
+                DeleteObject(u.big.get() as _);
                 // The class keeps using the background brush, so it stays.
             }
             0
@@ -748,7 +853,7 @@ pub fn show() {
             return;
         }
         a.ui.set(win);
-        UI.set(Some(Ui { font: Cell::new(null_mut()), back, selected: Cell::new(0), autostart: Cell::new(registry::autostart()) }));
+        UI.set(Some(Ui { font: Cell::new(null_mut()), big: Cell::new(null_mut()), back, selected: Cell::new(0), autostart: Cell::new(registry::autostart()) }));
         let dark = 1i32;
         DwmSetWindowAttribute(win, 20, &dark as *const i32 as _, 4); // dark title bar
 
@@ -763,7 +868,7 @@ pub fn show() {
                     SendMessageW(c, TBM_SETLINESIZE, 0, step);
                     SendMessageW(c, TBM_SETPAGESIZE, 0, step * 2);
                 }
-                NAME.. => {
+                L_BRIGHTNESS.. => {
                     let align = if id == V_BRIGHTNESS || id == V_SPEED { SS_RIGHT } else { 0 };
                     let center = if id == STATUS { 0 } else { SS_CENTERIMAGE };
                     child(win, "STATIC", id, align | center | SS_NOPREFIX);

@@ -111,7 +111,7 @@ impl App {
     fn tray_menu(&self) {
         let items = [t(Msg::Open).to_string(), t(Msg::Exit).to_string()];
         unsafe { SetForegroundWindow(self.main) };
-        match window::menu(self.main, &items, None, None) {
+        match window::menu(self.main, &items, &[], None) {
             Some(0) => window::show(),
             Some(_) => self.exit(),
             None => {}
