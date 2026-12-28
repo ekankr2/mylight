@@ -58,7 +58,7 @@ messages! {
     Save: "Save", "저장", "保存";
     Delete: "Delete", "삭제", "删除";
     Cancel: "Cancel", "취소", "取消";
-    SameForAll: "Same for everything", "모두 같은 색으로", "全部相同";
+    SameForAll: "Same for everything", "모두 같은 색", "全部相同";
     Everything: "Everything", "전체", "全部";
     FanHeader: "Fan header {}", "팬 헤더 {}", "风扇接口 {}";
     FanHeaders: "Fan headers", "팬 헤더", "风扇接口";

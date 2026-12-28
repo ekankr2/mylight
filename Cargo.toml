@@ -1,6 +1,6 @@
 [package]
 name = "mylight"
-version = "2.2.0"
+version = "2.2.1"
 edition = "2021"
 license = "GPL-2.0-only"
 description = "Your fans and graphics card, one color, one tiny app."

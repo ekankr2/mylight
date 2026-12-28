@@ -66,7 +66,7 @@ Licensed under [GPL-2.0-only](LICENSE). This software sends commands directly to
 
 ## 한국어
 
-**팬과 그래픽카드를 한 가지 색으로, 작은 앱 하나로.** 받는 곳은 [eklab.kr/software/mylight](https://eklab.kr/software/mylight/)입니다.
+**팬과 그래픽카드 색을 한 번에 맞추는 작은 앱입니다.** 받는 곳은 [eklab.kr/software/mylight](https://eklab.kr/software/mylight/)입니다.
 
 메인보드와 엔비디아 그래픽카드를 자동으로 인식해 조명을 함께 맞추는 앱입니다. Rust로 만든 500KB 미만의 exe 하나이고, 트레이에서 메모리를 약 3MB(전용 메모리 기준) 씁니다. 설치도, 커널 드라이버도 필요 없습니다. 모르는 부품에는 명령을 보내지 않습니다.
 
