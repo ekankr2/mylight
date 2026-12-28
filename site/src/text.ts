@@ -11,8 +11,8 @@ const cards = count("card");
 
 /** 후원 주소. 고치면 두 저장소(mylight, mouse-match)를 같이 고친다. */
 export const WALLETS = [
-  { address: "0x6295DEba7D255513Fa28f8F0dd350E600F55c3C0", networks: ["ethereum", "arbitrum", "polygon"] },
-  { address: "55Tk1JmNYnGHuEzFP7jrqfYFGxyEFeWLpBENpVy4kPwK", networks: ["solana"] },
+  { address: "0x6295DEba7D255513Fa28f8F0dd350E600F55c3C0", networks: ["ethereum", "arbitrum", "polygon"], usdc: true },
+  { address: "TRzno2fYr7N6p4DB548FcPPiA15gwrh4RN", networks: ["tron"], usdc: false },
 ] as const;
 
 export const ko = {
@@ -70,7 +70,7 @@ export const ko = {
   notes: "버전별 변경 내용",
   footer: `MyLight ${VERSION}, OpenRGB 및 하드웨어 제조사와 관계없는 개인 제작 프로그램입니다`,
   other: "맥 마우스 감도 앱 MouseMatch",
-  tip: { title: "후원하기", note: "금액은 얼마든 괜찮고, 후원하지 않으셔도 모든 기능이 무료입니다", ethereum: "이더리움", arbitrum: "아비트럼", polygon: "폴리곤", solana: "솔라나", copy: "주소 복사", copied: "복사했습니다", close: "닫기" },
+  tip: { title: "후원하기", note: "금액은 얼마든 괜찮고, 후원하지 않으셔도 모든 기능이 무료입니다", ethereum: "이더리움", arbitrum: "아비트럼", polygon: "폴리곤", tron: "트론", usdtOnly: "USDT만", copy: "주소 복사", copied: "복사했습니다", close: "닫기" },
   maker: "만든 곳 이케이랩",
 };
 
@@ -129,7 +129,7 @@ export const en: typeof ko = {
   notes: "Release notes",
   footer: `MyLight ${VERSION}. Not affiliated with OpenRGB or any hardware maker`,
   other: "MouseMatch, Windows mouse feel for Mac",
-  tip: { title: "Donate", note: "Any amount is welcome. Everything stays free either way", ethereum: "Ethereum", arbitrum: "Arbitrum", polygon: "Polygon", solana: "Solana", copy: "Copy address", copied: "Copied", close: "Close" },
+  tip: { title: "Donate", note: "Any amount is welcome. Everything stays free either way", ethereum: "Ethereum", arbitrum: "Arbitrum", polygon: "Polygon", tron: "Tron", usdtOnly: "USDT only", copy: "Copy address", copied: "Copied", close: "Close" },
   maker: "Made by EKLAB",
 };
 
@@ -188,7 +188,7 @@ export const zh: typeof ko = {
   notes: "更新记录",
   footer: `MyLight ${VERSION}。个人制作，与 OpenRGB 及各硬件厂商无关`,
   other: "MouseMatch，Mac 鼠标手感软件",
-  tip: { title: "赞助", note: "金额随意，不赞助也可以免费使用全部功能", ethereum: "以太坊", arbitrum: "Arbitrum", polygon: "Polygon", solana: "Solana", copy: "复制地址", copied: "已复制", close: "关闭" },
+  tip: { title: "赞助", note: "金额随意，不赞助也可以免费使用全部功能", ethereum: "以太坊", arbitrum: "Arbitrum", polygon: "Polygon", tron: "波场 TRON", usdtOnly: "仅 USDT", copy: "复制地址", copied: "已复制", close: "关闭" },
   maker: "制作 EKLAB",
 };
 
