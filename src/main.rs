@@ -2,13 +2,20 @@
 #![windows_subsystem = "windows"]
 
 mod app;
+mod asrock;
+mod asus;
 mod board;
 mod board_table;
+mod cards;
+mod gigabyte;
 mod gpu;
+mod gpu_table;
 mod hid;
 mod lang;
 mod look;
 mod models;
+mod msi;
+mod nvapi;
 mod registry;
 mod window;
 mod worker;

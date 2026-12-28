@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-only
-//! Works out which supported parts are in this PC. Nothing here talks to lighting hardware.
+//! Works out which supported parts are in this PC. Nothing here sends anything to lighting hardware.
 
+use crate::board::{BOARD_ID, FANS_ID};
 use crate::board_table::GROUPS;
+use crate::cards::Chip;
+use crate::gpu_table::CARDS;
 use crate::lang::{t, tf, Msg};
-use crate::registry;
+use crate::{asrock, asus, hid, msi, registry};
 use std::mem::{size_of, zeroed};
 use std::ptr::null;
 use windows_sys::Win32::Graphics::Gdi::{EnumDisplayDevicesW, DISPLAY_DEVICEW};
@@ -18,16 +21,27 @@ pub struct Zone {
 impl Zone {
     pub fn name(&self) -> String {
         match self.id.as_str() {
-            "board" => t(Msg::Motherboard).into(),
+            BOARD_ID => t(Msg::Motherboard).into(),
+            FANS_ID => t(Msg::FanHeaders).into(),
             "gpu" => t(Msg::GraphicsCard).into(),
             fan => tf(Msg::FanHeader, fan.trim_start_matches("fan")),
         }
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Maker {
+    Gigabyte,
+    Asus,
+    Asrock,
+    /// With the board's own product id
+    Msi(u16),
+}
+
 #[derive(Clone)]
 pub struct BoardModel {
     pub name: String,
+    pub maker: Maker,
     pub rainbow: bool,
     pub verified: bool,
     pub zones: Vec<Zone>,
@@ -47,7 +61,28 @@ impl BoardModel {
         if !g.lights.is_empty() {
             zones.push(Zone { id: "board".into(), slots: g.lights.to_vec() });
         }
-        Some(BoardModel { name: name.into(), rainbow: g.rainbow, verified: VERIFIED_BOARDS.contains(&name), zones })
+        Some(BoardModel { name: name.into(), maker: Maker::Gigabyte, rainbow: g.rainbow, verified: VERIFIED_BOARDS.contains(&name), zones })
+    }
+
+    /// Other makers' chips describe themselves or are listed by USB id, so the board's name is not needed.
+    fn detect(maker: &str, product: &str) -> Option<BoardModel> {
+        let maker = maker.to_ascii_lowercase();
+        let has = |f: fn(&hid::Identity) -> bool| !hid::find_all(f).is_empty();
+        let shared = || vec![FANS_ID.to_string(), BOARD_ID.to_string()];
+        let (maker, ids) = if maker.starts_with("gigabyte") {
+            return BoardModel::find(product);
+        } else if maker.starts_with("asustek") && has(asus::is_chip) {
+            (Maker::Asus, shared())
+        } else if maker.starts_with("asrock") && has(asrock::is_chip) {
+            (Maker::Asrock, shared())
+        } else if maker.starts_with("micro-star") {
+            let pid = msi::detect()?;
+            (Maker::Msi(pid), msi::zone_ids(pid))
+        } else {
+            return None;
+        };
+        let zones = ids.into_iter().map(|id| Zone { id, slots: Vec::new() }).collect();
+        Some(BoardModel { name: product.trim().into(), maker, rainbow: true, verified: false, zones })
     }
 }
 
@@ -58,29 +93,29 @@ pub struct GpuModel {
     pub device: u32,
     pub subsystem: u32,
     pub verified: bool,
+    /// Possible lighting chips and their addresses, best guess first
+    pub chips: Vec<(Chip, u8)>,
 }
 
-const fn zotac(name: &'static str, dev: u32, sub: u32, verified: bool) -> GpuModel {
-    GpuModel { name, device: dev << 16 | 0x10DE, subsystem: sub << 16 | 0x19DA, verified }
-}
-
-// From OpenRGB merge request 2625
-pub const GPUS: &[GpuModel] = &[
-    zotac("ZOTAC RTX 4060 Ti Twin Edge 8G", 0x2803, 0x2717, false),
-    zotac("ZOTAC RTX 4070 Twin Edge", 0x2786, 0x2714, false),
-    zotac("ZOTAC RTX 4070 Super Trinity / Twin Edge", 0x2783, 0x5710, false),
-    zotac("ZOTAC RTX 4070 Ti Super Trinity", 0x2705, 0x4710, false),
-    zotac("ZOTAC RTX 4080 Super Trinity", 0x2702, 0x4702, false),
-    zotac("ZOTAC RTX 5070 SOLID", 0x2F04, 0x1764, true),
-];
+const VERIFIED_CARDS: &[(u16, u16, u16)] = &[(0x2F04, 0x19DA, 0x1764)];
 
 impl GpuModel {
     /// `id` looks like PCI\VEN_10DE&DEV_2F04&SUBSYS_176419DA&REV_A1
     pub fn find(id: &str) -> Option<GpuModel> {
         let id = id.to_ascii_uppercase();
-        GPUS.iter()
-            .find(|g| id.contains(&format!("VEN_10DE&DEV_{:04X}&SUBSYS_{:08X}", g.device >> 16, g.subsystem)))
-            .cloned()
+        let hits: Vec<_> = CARDS
+            .iter()
+            .flat_map(|(chip, cards)| cards.iter().map(move |c| (*chip, c)))
+            .filter(|(_, c)| id.contains(&format!("VEN_10DE&DEV_{:04X}&SUBSYS_{:04X}{:04X}", c.0, c.2, c.1)))
+            .collect();
+        let &(dev, vendor, sub, _, name) = hits.first()?.1;
+        Some(GpuModel {
+            name,
+            device: (dev as u32) << 16 | 0x10DE,
+            subsystem: (sub as u32) << 16 | vendor as u32,
+            verified: VERIFIED_CARDS.contains(&(dev, vendor, sub)),
+            chips: hits.iter().map(|(chip, c)| (*chip, c.3)).collect(),
+        })
     }
 }
 
@@ -105,9 +140,7 @@ impl Hardware {
         let bios = |v| registry::get_string(HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\BIOS", v).unwrap_or_default();
         let (maker, product) = (bios("BaseBoardManufacturer"), bios("BaseBoardProduct"));
         let mut h = Hardware { board_name: format!("{maker} {product}").trim().into(), ..Hardware::default() };
-        if maker.to_ascii_lowercase().starts_with("gigabyte") {
-            h.board = BoardModel::find(&product);
-        }
+        h.board = BoardModel::detect(&maker, &product);
         for i in 0.. {
             let mut d: DISPLAY_DEVICEW = unsafe { zeroed() };
             d.cb = size_of::<DISPLAY_DEVICEW>() as u32;
@@ -160,5 +193,22 @@ mod tests {
         assert!(g.verified && g.device == 0x2F0410DE && g.subsystem == 0x176419DA);
         assert!(GpuModel::find(r"PCI\VEN_10DE&DEV_2F04&SUBSYS_176519DA&REV_A1").is_none());
         assert!(GpuModel::find(r"PCI\VEN_1002&DEV_13C0&SUBSYS_D0001458&REV_CB").is_none());
+        assert_eq!(g.chips, [(Chip::Zotac, 0x4A)]);
+    }
+
+    #[test]
+    fn card_table_is_sane() {
+        let mut seen = HashSet::new();
+        let mut verified = 0;
+        for (chip, cards) in CARDS {
+            for (dev, vendor, sub, address, name) in *cards {
+                assert!((0x08..0x78).contains(address) && *sub != 0 && *vendor != 0x10DE, "{name}");
+                assert!(seen.insert((*dev, *vendor, *sub, *address, format!("{chip:?}"))), "{name} is listed twice");
+                let g = GpuModel::find(&format!(r"PCI\VEN_10DE&DEV_{dev:04X}&SUBSYS_{sub:04X}{vendor:04X}&REV_A1")).unwrap();
+                assert!(g.chips.contains(&(*chip, *address)));
+                verified += g.verified as u32;
+            }
+        }
+        assert_eq!((seen.len(), verified), (508, 1));
     }
 }

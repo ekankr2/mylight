@@ -5,6 +5,7 @@
 use crate::app::app;
 use crate::lang::{self, t, tf, Msg, LANGUAGES};
 use crate::look::{Effect, Rgb, ALL_ID};
+use crate::models::Maker;
 use crate::{narrow, registry, wide};
 use std::cell::{Cell, RefCell};
 use std::mem::{size_of, zeroed};
@@ -278,7 +279,7 @@ fn refresh() {
         enable(id, supported);
     }
     enable(SPEED, animated);
-    enable(LEDS, a.hw.board.is_some());
+    enable(LEDS, a.hw.board.as_ref().is_some_and(|b| b.maker == Maker::Gigabyte));
     let (b, s) = (a.look.borrow().brightness, a.look.borrow().speed);
     unsafe {
         SendMessageW(item(BRIGHTNESS), TBM_SETPOS, 1, b as isize);

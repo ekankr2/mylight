@@ -51,6 +51,7 @@ messages! {
     SameForAll: "Same for everything", "모두 같게", "全部相同";
     Everything: "Everything", "전체", "全部";
     FanHeader: "Fan header {}", "팬 헤더 {}", "风扇接口 {}";
+    FanHeaders: "Fan headers", "팬 헤더", "风扇接口";
     Motherboard: "Motherboard", "메인보드", "主板";
     GraphicsCard: "Graphics card", "그래픽카드", "显卡";
     Static: "Static", "고정색", "常亮";

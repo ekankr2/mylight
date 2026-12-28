@@ -1,0 +1,27 @@
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: The app starts and needs no extra runtime
+        run: |
+          $exe = "target/release/MyLight.exe"
+          if (Select-String -Path $exe -Pattern "VCRUNTIME140" -Quiet) { throw "needs the Visual C++ runtime" }
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 5
+          if ($p.HasExited) { throw "exited with code $($p.ExitCode)" }
+          "running, window: '$($p.MainWindowTitle)'"
+          Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyLight
+          path: target/release/MyLight.exe

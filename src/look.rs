@@ -39,6 +39,12 @@ impl Rgb {
         self.map(|v| (v - cut) * max / (max - cut))
     }
 
+    /// `level` is 0 to 255.
+    pub fn dimmed(self, level: u8) -> Rgb {
+        let dim = |v: u8| (v as u32 * level as u32 / 255) as u8;
+        Rgb(dim(self.0), dim(self.1), dim(self.2))
+    }
+
     pub fn hex(self) -> String {
         format!("{:02X}{:02X}{:02X}", self.0, self.1, self.2)
     }

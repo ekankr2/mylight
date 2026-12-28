@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 //! Talks to the hardware on its own thread and only ever applies the newest request.
 
-use crate::board::Board;
+use crate::board;
 use crate::gpu::Gpu;
 use crate::look::Look;
 use crate::models::Hardware;
@@ -49,7 +49,7 @@ impl Worker {
             board.as_ref().map(|b| (b.name.clone(), b.verified)).unwrap_or_default(),
             gpu.as_ref().map(|g| (g.name.to_string(), g.verified)).unwrap_or_default(),
         );
-        let (mut board, mut gpu) = (board.map(Board::new), gpu.map(Gpu::new));
+        let (mut board, mut gpu) = (board.map(board::driver), gpu.map(Gpu::new));
         let run = move || {
             let mut last: Option<Request> = None;
             let mut retries = 0;
@@ -100,9 +100,12 @@ impl Worker {
                             None => b.open(),
                         }
                     };
-                    add(ok, &names.0, &b.error);
+                    add(ok, &names.0, b.error());
                 }
                 if let Some(g) = &mut gpu {
+                    if request.reset {
+                        g.reset();
+                    }
                     let ok = cfg!(feature = "demo") || g.update(request.look.as_ref());
                     add(ok, &names.1, &g.error);
                 }
@@ -111,7 +114,7 @@ impl Worker {
                 s.0.lock().unwrap().status = Status {
                     text: lines.join("\n"),
                     ok: all_ok,
-                    board_chip: board.as_ref().map(|b| b.chip.clone()).unwrap_or_default(),
+                    board_chip: board.as_ref().map(|b| b.chip().to_string()).unwrap_or_default(),
                     gpu_chip: gpu.as_ref().map(|g| g.chip.clone()).unwrap_or_default(),
                 };
                 notify();
