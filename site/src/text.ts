@@ -63,6 +63,7 @@ export const ko = {
   source: "소스 코드",
   notes: "버전별 변경 내용",
   footer: `MyLight ${VERSION}, OpenRGB 및 하드웨어 제조사와 관계없는 개인 제작 프로그램입니다`,
+  other: "맥 마우스 감도 앱 MouseMatch",
   maker: "만든 곳 이케이랩",
 };
 
@@ -120,6 +121,7 @@ export const en: typeof ko = {
   source: "Source code",
   notes: "Release notes",
   footer: `MyLight ${VERSION}. Not affiliated with OpenRGB or any hardware maker`,
+  other: "MouseMatch, Windows mouse feel for Mac",
   maker: "Made by EKLAB",
 };
 
@@ -177,6 +179,7 @@ export const zh: typeof ko = {
   source: "源代码",
   notes: "更新记录",
   footer: `MyLight ${VERSION}。个人制作，与 OpenRGB 及各硬件厂商无关`,
+  other: "MouseMatch，Mac 鼠标手感软件",
   maker: "制作 EKLAB",
 };
 
