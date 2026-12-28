@@ -71,7 +71,7 @@ export const ko = {
   notes: "버전별 변경 내용",
   footer: `MyLight ${VERSION}, OpenRGB 및 하드웨어 제조사와 관계없는 개인 제작 프로그램입니다`,
   other: "맥 마우스 감도 앱 MouseMatch",
-  tip: { title: "커피 한 잔 후원하기", note: "금액은 얼마든 괜찮고, 후원하지 않으셔도 모든 기능이 무료입니다", evm: "이더리움, 아비트럼, 폴리곤", solana: "솔라나", tron: "트론 (USDT)", copy: "주소 복사", copied: "복사했습니다" },
+  tip: { title: "커피 한 잔 후원하기", note: "금액은 얼마든 괜찮고, 후원하지 않으셔도 모든 기능이 무료입니다", evm: "이더리움, 아비트럼, 폴리곤 (USDC, USDT)", solana: "솔라나 (USDC, USDT)", tron: "트론 (USDT만)", copy: "주소 복사", copied: "복사했습니다" },
   maker: "만든 곳 이케이랩",
 };
 
@@ -130,7 +130,7 @@ export const en: typeof ko = {
   notes: "Release notes",
   footer: `MyLight ${VERSION}. Not affiliated with OpenRGB or any hardware maker`,
   other: "MouseMatch, Windows mouse feel for Mac",
-  tip: { title: "Buy me a coffee", note: "Any amount is welcome. Everything stays free either way", evm: "Ethereum, Arbitrum, Polygon", solana: "Solana", tron: "Tron (USDT)", copy: "Copy address", copied: "Copied" },
+  tip: { title: "Buy me a coffee", note: "Any amount is welcome. Everything stays free either way", evm: "Ethereum, Arbitrum, Polygon (USDC, USDT)", solana: "Solana (USDC, USDT)", tron: "Tron (USDT only)", copy: "Copy address", copied: "Copied" },
   maker: "Made by EKLAB",
 };
 
@@ -189,7 +189,7 @@ export const zh: typeof ko = {
   notes: "更新记录",
   footer: `MyLight ${VERSION}。个人制作，与 OpenRGB 及各硬件厂商无关`,
   other: "MouseMatch，Mac 鼠标手感软件",
-  tip: { title: "请我喝杯咖啡", note: "金额随意，不赞助也可以免费使用全部功能", evm: "以太坊、Arbitrum、Polygon", solana: "Solana", tron: "波场 TRON (USDT)", copy: "复制地址", copied: "已复制" },
+  tip: { title: "请我喝杯咖啡", note: "金额随意，不赞助也可以免费使用全部功能", evm: "以太坊、Arbitrum、Polygon（USDC、USDT）", solana: "Solana（USDC、USDT）", tron: "波场 TRON（仅 USDT）", copy: "复制地址", copied: "已复制" },
   maker: "制作 EKLAB",
 };
 
